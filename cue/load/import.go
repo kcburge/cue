@@ -233,8 +233,26 @@ func (l *loader) scanDir(dir string) cachedDirFiles {
 	}
 	filenames := make([]string, 0, len(files))
 	for _, f := range files {
-		if f.IsDir() {
+		if info, err := f.Info(); err != nil {
+			// stat failed, skip
 			continue
+		} else if mode := info.Mode(); mode&os.ModeType != 0 {
+			// not file
+			if mode&os.ModeDir != 0 {
+				// isDir
+				continue
+			} else if mode&os.ModeSymlink != 0 {
+				// isSymlink, so check linked path
+				fp := filepath.Join(dir, info.Name())
+				if l, err := os.Stat(fp); err != nil || l.Mode()&os.ModeType != 0 {
+					// stat failed or it's not a file
+					continue
+				}
+
+				// read and it's a file
+			} else {
+				continue
+			}
 		}
 		name := f.Name()
 		if name == "-" {

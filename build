@@ -1,0 +1,8 @@
+#!/bin/bash
+
+docker run \
+       --rm \
+       -v "$(pwd):/usr/src/myapp" \
+       -w /usr/src/myapp \
+       golang:1.24 \
+       go build -buildvcs=false -mod=readonly -o cue-0.15.4 -ldflags="-s -w" -v ./cmd/cue
